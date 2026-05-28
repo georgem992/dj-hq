@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ HQ — Essex</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080808;
+  --s1:#101010;
+  --s2:#181818;
+  --s3:#222222;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text:#f2ede6;
+  --muted:#7a7670;
+  --faint:#333330;
+  --vinyl:#d4a853;
+  --vinyl-dim:rgba(212,168,83,0.12);
+  --cdj:#53d4a0;
+  --cdj-dim:rgba(83,212,160,0.12);
+  --both:#d453a0;
+  --both-dim:rgba(212,83,160,0.12);
+  --accent:#d4a853;
+  --green:#53d4a0;
+  --red:#d45353;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* grain overlay */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.4}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,8,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.08em;color:var(--accent)}
+.nav-links{display:flex;gap:4px}
+.nav-link{padding:6px 14px;border-radius:5px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.15s;border:none;background:transparent;font-family:'Outfit',sans-serif}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--text);background:var(--s2)}
+
+/* PAGES */
+.page{display:none;padding-top:72px;min-height:100vh;animation:fadeIn 0.2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO (Practice page) */
+.hero{padding:2.5rem 1.5rem 1.5rem;max-width:900px;margin:0 auto}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,8vw,5rem);letter-spacing:0.04em;line-height:0.95;color:var(--text)}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-size:13px;color:var(--muted);margin-top:10px;font-family:'DM Mono',monospace}
+
+/* PROGRESS */
+.prog-section{padding:1.25rem 1.5rem;max-width:900px;margin:0 auto}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;font-family:'DM Mono',monospace}
+.prog-bar{height:2px;background:var(--s3);border-radius:2px;overflow:hidden;margin-bottom:1rem}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.4s ease}
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:8px;overflow:hidden}
+.pstat{background:var(--s1);padding:12px 14px}
+.pstat-num{font-size:20px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)}
+.pstat-label{font-size:10px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:0.07em}
+
+/* PRACTICE PLAN */
+.plan-wrap{padding:1.25rem 1.5rem 3rem;max-width:900px;margin:0 auto}
+.phase-tabs{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap}
+.ptab{padding:8px 18px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500;transition:all 0.15s}
+.ptab:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
+.ptab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.phase-block{display:none}
+.phase-block.active{display:block}
+.phase-intro{font-size:13px;color:var(--muted);line-height:1.8;padding:14px 18px;background:var(--s1);border-radius:8px;margin-bottom:1.5rem;border-left:2px solid var(--accent)}
+.week-tabs{display:flex;gap:4px;margin-bottom:1.25rem;flex-wrap:wrap}
+.wtab{padding:5px 12px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--faint);font-size:11px;cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s}
+.wtab:hover{color:var(--muted);border-color:var(--border2)}
+.wtab.active{color:var(--text);background:var(--s2);border-color:var(--border2)}
+.week-block{display:none}
+.week-block.active{display:block}
+.week-intro{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1.25rem}
+.day-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:10px}
+.day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.day-name{font-size:14px;font-weight:600}
+.day-meta{display:flex;gap:6px}
+.badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:4px;font-family:'DM Mono',monospace}
+.bv{background:var(--vinyl-dim);color:var(--vinyl)}
+.bc{background:var(--cdj-dim);color:var(--cdj)}
+.bb{background:var(--both-dim);color:var(--both)}
+.bt{background:transparent;color:var(--faint);border:1px solid var(--border)}
+.drill{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.drill:last-child{border-bottom:none;padding-bottom:0}
+.chk{width:20px;height:20px;border-radius:5px;border:1px solid var(--faint);cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;background:transparent;transition:all 0.15s}
+.chk:hover{border-color:var(--green)}
+.chk.done{background:rgba(83,212,160,0.15);border-color:var(--green)}
+.chk.done::after{content:'';display:block;width:5px;height:9px;border:2px solid var(--green);border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px)}
+.drill-text{font-size:13px;color:var(--text);line-height:1.6;flex:1}
+.drill-text.done-text{color:var(--faint);text-decoration:line-through}
+.drill-mins{font-size:11px;color:var(--faint);margin-top:3px;font-family:'DM Mono',monospace}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:1.5rem}
+.li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.ld{width:8px;height:8px;border-radius:2px}
+
+/* CONTENT CALENDAR */
+.cal-wrap{padding:1.5rem;max-width:900px;margin:0 auto;padding-bottom:3rem}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.06em;color:var(--text);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:1.5rem}
+.platform-tabs{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap}
+.pltab{padding:7px 18px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500;transition:all 0.15s}
+.pltab:hover{color:var(--text)}
+.pltab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.plat-block{display:none}
+.plat-block.active{display:block}
+.month-block{margin-bottom:2rem}
+.month-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace}
+.cal-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:8px}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-week{font-size:12px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+.cal-badge{font-size:11px;padding:3px 9px;border-radius:4px;font-family:'DM Mono',monospace}
+.cb-post{background:rgba(83,160,212,0.12);color:#53a0d4}
+.cb-engage{background:rgba(160,212,83,0.12);color:#a0d453}
+.cb-upload{background:var(--vinyl-dim);color:var(--vinyl)}
+.cb-admin{background:var(--s2);color:var(--muted)}
+.cal-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.cal-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.cal-tip{font-size:12px;color:var(--faint);margin-top:6px;font-family:'DM Mono',monospace}
+
+/* PROMO TEMPLATES */
+.promo-wrap{padding:1.5rem;max-width:900px;margin:0 auto;padding-bottom:3rem}
+.template-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:12px}
+.template-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.template-title{font-size:14px;font-weight:600;color:var(--text)}
+.copy-btn{padding:5px 14px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s}
+.copy-btn:hover{color:var(--text);border-color:var(--border2)}
+.copy-btn.copied{color:var(--green);border-color:rgba(83,212,160,0.4)}
+.template-body{font-size:13px;color:var(--muted);line-height:1.8;background:var(--s2);border-radius:6px;padding:14px 16px;white-space:pre-wrap;font-family:'DM Mono',monospace}
+.template-note{font-size:12px;color:var(--faint);margin-top:8px;font-family:'DM Mono',monospace}
+.editable{outline:none;border:none;width:100%}
+.editable:focus{color:var(--text)}
+
+@media(max-width:600px){
+  .nav-links{gap:2px}
+  .nav-link{padding:6px 10px;font-size:12px}
+  .hero-title{font-size:2.5rem}
+  .phase-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DJ HQ</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('practice',this)">Practice</button>
+    <button class="nav-link" onclick="showPage('calendar',this)">Content</button>
+    <button class="nav-link" onclick="showPage('promo',this)">Promo</button>
+  </div>
+</nav>
+
+<!-- PRACTICE PAGE -->
+<div id="page-practice" class="page active">
+  <div class="hero">
+    <div class="hero-title">12-WEEK<br><span>DJ PLAN</span></div>
+    <div class="hero-sub">Vinyl · CDJs · Tech House · Essex — 3 days/week</div>
+  </div>
+  <div class="prog-section">
+    <div class="prog-row"><span>Overall progress</span><span id="total-pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="total-fill" style="width:0%"></div></div>
+    <div class="phase-grid">
+      <div class="pstat"><div class="pstat-num" id="p1pct">0%</div><div class="pstat-label">Phase 1 · Vinyl</div></div>
+      <div class="pstat"><div class="pstat-num" id="p2pct">0%</div><div class="pstat-label">Phase 2 · CDJ</div></div>
+      <div class="pstat"><div class="pstat-num" id="p3pct">0%</div><div class="pstat-label">Phase 3 · Full DJ</div></div>
+    </div>
+  </div>
+  <div class="plan-wrap">
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:var(--vinyl)"></div>Vinyl</div>
+      <div class="li"><div class="ld" style="background:var(--cdj)"></div>CDJs</div>
+      <div class="li"><div class="ld" style="background:var(--both)"></div>Both/Admin</div>
+    </div>
+    <div class="phase-tabs">
+      <button class="ptab active" onclick="showPhase(0,this)">Phase 1 — Weeks 1–4</button>
+      <button class="ptab" onclick="showPhase(1,this)">Phase 2 — Weeks 5–8</button>
+      <button class="ptab" onclick="showPhase(2,this)">Phase 3 — Weeks 9–12</button>
+    </div>
+    <div id="phase-0" class="phase-block active"></div>
+    <div id="phase-1" class="phase-block"></div>
+    <div id="phase-2" class="phase-block"></div>
+  </div>
+</div>
+
+<!-- CONTENT CALENDAR PAGE -->
+<div id="page-calendar" class="page">
+  <div class="cal-wrap">
+    <div class="section-title">Content Calendar</div>
+    <div class="section-sub">SoundCloud + Instagram · 3-month plan from zero</div>
+    <div class="platform-tabs">
+      <button class="pltab active" onclick="showPlatform('sc',this)">🎧 SoundCloud</button>
+      <button class="pltab" onclick="showPlatform('ig',this)">📱 Instagram</button>
+    </div>
+
+    <div id="plat-sc" class="plat-block active">
+      <div class="month-block">
+        <div class="month-label">Month 1 — Foundation</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 1–2</span><span class="cal-badge cb-upload">Upload</span></div><div class="cal-title">Record & upload your first mix</div><div class="cal-desc">60–90 mins, your best genre. Proper tags: genre, mood, BPM, location (Essex, UK). Write a short description with 3–4 track IDs. This is your calling card.</div><div class="cal-tip">⏰ Upload Thursday or Friday 8–10pm for max reach</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 3</span><span class="cal-badge cb-admin">Setup</span></div><div class="cal-title">Set up your profile properly</div><div class="cal-desc">Bio, photo, link to Instagram. Follow 20–30 artists in your genre. Repost 2–3 mixes you genuinely rate. Leave real comments on 5 tracks.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 4</span><span class="cal-badge cb-engage">Engage</span></div><div class="cal-title">Grow your network</div><div class="cal-desc">Join SoundCloud groups in your genre. Follow people who liked similar mixes. Aim for 10 genuine followers by end of month.</div></div>
+      </div>
+      <div class="month-block">
+        <div class="month-label">Month 2 — Build Momentum</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 5–6</span><span class="cal-badge cb-upload">Upload</span></div><div class="cal-title">Mix #2 — show range</div><div class="cal-desc">Try a different time of day or sub-genre from mix 1. Share the link in relevant Facebook groups (Essex DJ groups, genre groups).</div><div class="cal-tip">💡 Labels to tag: Hot Creations, Relief, Dirtybird, Crosstown Rebels</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 7</span><span class="cal-badge cb-admin">Series</span></div><div class="cal-title">Start a named series</div><div class="cal-desc">Name a recurring mix series — e.g. "Late Night Essex Vol.1". A series gives people a reason to come back and makes you look established.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 8</span><span class="cal-badge cb-engage">Engage</span></div><div class="cal-title">Reach out to similar artists</div><div class="cal-desc">Message 2–3 artists at a similar level — be genuine. Reposts between small pages grow both. Spend 30 mins engaging every week.</div></div>
+      </div>
+      <div class="month-block">
+        <div class="month-label">Month 3 — Consistency</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 9–10</span><span class="cal-badge cb-upload">Upload</span></div><div class="cal-title">Mix #3 — series Vol.2</div><div class="cal-desc">Stick to your series. Promote it on Instagram when it drops. Cross-platform traffic is where real growth happens.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 11–12</span><span class="cal-badge cb-admin">Review</span></div><div class="cal-title">Review & refine</div><div class="cal-desc">Check which mix got the most plays and reposts. Double down on that style. Reach out to a Mixcloud group or podcast if traction is building.</div></div>
+      </div>
+    </div>
+
+    <div id="plat-ig" class="plat-block">
+      <div class="month-block">
+        <div class="month-label">Month 1 — Get the Basics Right</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 1</span><span class="cal-badge cb-admin">Setup</span></div><div class="cal-title">Set up your DJ profile</div><div class="cal-desc">DJ name as username, clear photo or logo, short bio with genre + location + SoundCloud link. Switch to a creator account for analytics.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 2</span><span class="cal-badge cb-post">Reel</span></div><div class="cal-title">First Reel — 60 second mix clip</div><div class="cal-desc">Film your hands on the decks. Phone camera is fine. Show a tight transition or peak moment. Add track name as text overlay.</div><div class="cal-tip">⏰ Post 6–9pm weekdays · 5–8 hashtags max</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 3</span><span class="cal-badge cb-post">Post</span></div><div class="cal-title">Track ID post</div><div class="cal-desc">Post a short clip asking "what's this track?" or reveal a banger from your mix. Comments tell the algorithm people care.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 4</span><span class="cal-badge cb-post">Story</span></div><div class="cal-title">Behind the scenes Story</div><div class="cal-desc">Show your setup, crate digging, or a new record arriving. Stories keep you visible without needing a polished post.</div></div>
+      </div>
+      <div class="month-block">
+        <div class="month-label">Month 2 — Find Your Rhythm</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 5–6</span><span class="cal-badge cb-post">2x/week</span></div><div class="cal-title">Reel + Story routine</div><div class="cal-desc">1 Reel per week (mix clip, transition, or music reaction). 2–3 Stories per week (setup, track picks, what you're listening to).</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 7</span><span class="cal-badge cb-engage">Collab</span></div><div class="cal-title">Shoutout another local DJ</div><div class="cal-desc">Tag another Essex DJ or producer you rate. Cross-tagging gets their followers seeing your page. A simple "been loving this mix by @X" works fine.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 8</span><span class="cal-badge cb-upload">Promote</span></div><div class="cal-title">Promote your SoundCloud drop</div><div class="cal-desc">When a new mix goes live, post a 30-sec Reel of the best bit with "full mix in bio". This converts Instagram followers into SoundCloud listeners.</div></div>
+      </div>
+      <div class="month-block">
+        <div class="month-label">Month 3 — Build a Real Audience</div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 9–10</span><span class="cal-badge cb-post">Reel</span></div><div class="cal-title">Use trending audio strategically</div><div class="cal-desc">Find a trending sound on Reels and mix it into a clip of you DJing. Trending audio boosts reach. Don't do this every week — just occasionally.</div></div>
+        <div class="cal-card"><div class="cal-header"><span class="cal-week">Week 11–12</span><span class="cal-badge cb-engage">Local</span></div><div class="cal-title">Essex scene content</div><div class="cal-desc">Post about local events you've attended or nights you're watching. Tag the venue or promoter. Being visible in the local scene online signals you're part of it.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROMO TEMPLATES PAGE -->
+<div id="page-promo" class="page">
+  <div class="promo-wrap">
+    <div class="section-title">Promo Templates</div>
+    <div class="section-sub">Bio · Venue outreach · Promo pack — click any field to edit, then copy</div>
+
+    <div class="template-card">
+      <div class="template-header">
+        <div class="template-title">SoundCloud / Instagram Bio</div>
+        <button class="copy-btn" onclick="copyTemplate('bio-text',this)">Copy</button>
+      </div>
+      <div class="template-body" id="bio-text" contenteditable="true" spellcheck="false">[DJ NAME] — Essex-based DJ & selector specialising in tech house & underground sounds. Drawing influence from Hot Creations, Relief & the Chicago underground, sets built around hypnotic energy and raw dancefloor tension.
+
+📍 Essex, UK
+🎧 [YOUR SOUNDCLOUD LINK]
+📩 [YOUR EMAIL]</div>
+      <div class="template-note">// Click to edit — swap placeholders with your details</div>
+    </div>
+
+    <div class="template-card">
+      <div class="template-header">
+        <div class="template-title">Venue Outreach — Friendly & Direct</div>
+        <button class="copy-btn" onclick="copyTemplate('outreach-1',this)">Copy</button>
+      </div>
+      <div class="template-body" id="outreach-1" contenteditable="true" spellcheck="false">Subject: DJ Enquiry – Available for Bookings
+
+Hi [NAME],
+
+Hope you're well. My name is [YOUR NAME], I'm a DJ based in Essex specialising in tech house and underground sounds.
+
+I've been building my sound over the past [X months] and I'm looking to start playing out at local nights and venues. I'd love the opportunity to be considered for an open slot or warm-up set at one of your events.
+
+You can hear my latest mix here: [SOUNDCLOUD LINK]
+
+I'm flexible on dates and happy to chat about what works best for you.
+
+Thanks for your time,
+[YOUR NAME]
+[PHONE]
+[EMAIL]</div>
+      <div class="template-note">// Best for bars, pub nights, and smaller venues in Chelmsford / Southend</div>
+    </div>
+
+    <div class="template-card">
+      <div class="template-header">
+        <div class="template-title">Venue Outreach — Short & Sharp</div>
+        <button class="copy-btn" onclick="copyTemplate('outreach-2',this)">Copy</button>
+      </div>
+      <div class="template-body" id="outreach-2" contenteditable="true" spellcheck="false">Hi [NAME],
+
+I'm [YOUR NAME] — Essex-based DJ playing tech house. Looking for warm-up or open slots at local nights and thought your events would be a great fit.
+
+Mix: [SOUNDCLOUD LINK]
+
+Happy to come down to one of your nights first so you can see what I'm about.
+
+[YOUR NAME] · [PHONE]</div>
+      <div class="template-note">// Use for promoters on Instagram DM or Facebook message</div>
+    </div>
+
+    <div class="template-card">
+      <div class="template-header">
+        <div class="template-title">DJ Promo Pack — One Pager</div>
+        <button class="copy-btn" onclick="copyTemplate('promo-pack',this)">Copy</button>
+      </div>
+      <div class="template-body" id="promo-pack" contenteditable="true" spellcheck="false">DJ NAME: [YOUR DJ NAME]
+LOCATION: Essex, UK
+GENRE: Tech House / Underground House
+AVAILABLE FOR: Warm-up sets · Opening slots · Open decks nights
+
+BIO:
+[YOUR DJ NAME] is an Essex-based DJ specialising in tech house and underground sounds. Drawing from the sounds of Hot Creations, Relief and Dirtybird, sets move through hypnotic grooves and dancefloor-driven energy. Currently building a presence across the Essex and East London underground scene and available for bookings across the UK.
+
+MIX LINK: [SOUNDCLOUD / MIXCLOUD URL]
+INSTAGRAM: @[YOUR HANDLE]
+EMAIL: [YOUR EMAIL]
+PHONE: [YOUR NUMBER]
+
+TECHNICAL REQUIREMENTS:
+· Pioneer CDJ-2000s or CDJ-3000s (USB)
+· Technics 1200s or equivalent turntables (vinyl)
+· Pioneer DJM-900 or equivalent mixer
+· Happy to use house equipment</div>
+      <div class="template-note">// Paste into an email as plain text or copy into a Word/Google doc with your photo</div>
+    </div>
+
+    <div class="template-card">
+      <div class="template-header">
+        <div class="template-title">Record Labels / Key Contacts to Research</div>
+        <button class="copy-btn" onclick="copyTemplate('labels',this)">Copy</button>
+      </div>
+      <div class="template-body" id="labels" contenteditable="true" spellcheck="false">VINYL LABELS TO DIG:
+· Hot Creations — Jamie Jones & Lee Foss (funky, groovy tech house)
+· Relief Records — Chicago roots, gritty and raw
+· Dirtybird — Claude VonStroke (quirky, chunky beats)
+· Crosstown Rebels — Damian Lazarus (deeper, hypnotic)
+· Glasgow Underground — Kevin McKay (reliable quality)
+· Desolat — Loco Dice (minimal, underground)
+· Toolroom — Mark Knight (polished, chart crossover)
+· Repopulate Mars — Leo Mora (peak time, driving)
+
+ARTISTS TO SEARCH ON DISCOGS:
+Jamie Jones · Lee Foss · John Summit · Biscits
+Martin Ikin · Cloonee · Deeper Purpose · Piero Pirupa
+
+ESSEX / EAST LONDON VENUES TO TARGET:
+· Chelmsford — bars and club nights
+· Southend-on-Sea — seafront venues, smaller clubs
+· East London — Hackney, Dalston (once you have momentum)
+· Check: Resident Advisor · Skiddle · Facebook Events</div>
+      <div class="template-note">// Keep this updated as you build contacts — add names, numbers, Instagram handles</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── PAGE NAV ──────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── PLATFORM TABS (calendar) ──────────────
+function showPlatform(id, btn) {
+  document.querySelectorAll('.plat-block').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.pltab').forEach(b => b.classList.remove('active'));
+  document.getElementById('plat-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── COPY TEMPLATE ─────────────────────────
+function copyTemplate(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── PRACTICE PLAN DATA ────────────────────
+const planData = [
+  {
+    label:"Phase 1 — Vinyl focus",
+    intro:"Weeks 1–4 are almost entirely vinyl. Your CDJ skills are already there — the goal is getting your hands calibrated on wax. One CDJ session per week keeps your existing skills sharp without splitting your focus.",
+    weeks:[
+      { label:"Week 1", intro:"Hand calibration week. No music yet on vinyl — pure feel and platter control. CDJ session is a relaxed free mix to keep you playing.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"45 min",drills:[{t:"Platter feel — rest fingertip lightly on label while deck spins. Practice micro-drag and forward nudge on platter edge with almost no pressure.",m:"10 min"},{t:"Slip cue drill — find beat one by rocking record back and forth. Hold just before the kick, release cleanly. Repeat 20 times.",m:"20 min"},{t:"Pitch fader sensitivity — move in tiny increments, listen to how quickly speed changes.",m:"15 min"}]},
+          {name:"Wednesday",type:"cdj",time:"45 min",drills:[{t:"Free mix session on CDJs — no drills, just play. This is maintenance, not training. Enjoy it.",m:"30 min"},{t:"Pick 3 transitions you're proud of and 1 you want to fix. Note them down.",m:"15 min"}]},
+          {name:"Friday",type:"vinyl",time:"45 min",drills:[{t:"Slip cue drill — aim for 9 out of 10 clean releases before moving on.",m:"20 min"},{t:"Same record on both decks — sync them and hold in perfect time for 1 full minute using only light platter touches.",m:"25 min"}]}
+        ]
+      },
+      { label:"Week 2", intro:"Introduce EQ blending on vinyl. CDJ session focuses on your weakest transition style — practice it deliberately rather than free mixing.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"50 min",drills:[{t:"Same record drill — sync two copies and hold for 2 minutes. Cut corrections down to micro-adjustments only.",m:"20 min"},{t:"EQ blend — cut bass on incoming deck, blend for 16 bars, swap bass cleanly. Repeat 5 times.",m:"30 min"}]},
+          {name:"Wednesday",type:"cdj",time:"45 min",drills:[{t:"Identify your weakest CDJ transition type (long blends, quick cuts, key mixing) and drill it specifically.",m:"30 min"},{t:"Record a 20-min CDJ mix. Listen back and note 2 things to improve.",m:"15 min"}]},
+          {name:"Friday",type:"vinyl",time:"50 min",drills:[{t:"Phrase awareness — count bars out loud while a track plays. Identify where 8 and 16 bar phrases begin.",m:"15 min"},{t:"Full blend on vinyl — drop track in at phrase start, blend 32 bars, swap bass, exit clean. 3 clean blends.",m:"35 min"}]}
+        ]
+      },
+      { label:"Week 3", intro:"First week using two different records on vinyl. Keep BPMs within 2 of each other. Your CDJ ear will kick in — trust it.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"50 min",drills:[{t:"Two different records within 1 BPM — beatmatch by ear only, no looking at pitch fader percentage.",m:"25 min"},{t:"Hold sync for 1 full minute. Note how much correction is needed vs same-record drill.",m:"25 min"}]},
+          {name:"Wednesday",type:"cdj",time:"50 min",drills:[{t:"Key mixing drill — use Rekordbox or manual key detection. Practice blending tracks in compatible keys.",m:"30 min"},{t:"Record 20 mins. Focus on whether your key transitions sound musical or jarring.",m:"20 min"}]},
+          {name:"Friday",type:"vinyl",time:"50 min",drills:[{t:"Try 3 different record pairings. Beatmatch each, hold sync 30 seconds minimum each.",m:"30 min"},{t:"Full blend — different records, 32 bars, clean EQ swap, clean exit. 3 successful blends minimum.",m:"20 min"}]}
+        ]
+      },
+      { label:"Week 4", intro:"String 4–5 vinyl records together for the first time. CDJ session is about reading energy — building and dropping intensity across a short set.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"60 min",drills:[{t:"Pick 5 records low to high energy. Play through as a mini set — don't stop for bad mixes, recover and keep going.",m:"30 min"},{t:"Replay the same 5 records fixing your two weakest transitions.",m:"30 min"}]},
+          {name:"Wednesday",type:"cdj",time:"60 min",drills:[{t:"Energy arc drill — plan a 6-track set: intro, build, peak, wind down. Execute it.",m:"35 min"},{t:"Record it. Listen back: does the energy feel intentional or accidental?",m:"25 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Record your vinyl session — 5 records, start to finish, no stops. Phase 1 progress marker.",m:"40 min"},{t:"Listen back and write down 3 specific improvements you can hear vs week 1.",m:"20 min"}]}
+        ]
+      }
+    ]
+  },
+  {
+    label:"Phase 2 — CDJ added",
+    intro:"Weeks 5–8 balance vinyl and CDJ practice more evenly. Vinyl is still the priority but CDJ sessions now have specific technical goals — not just free mixing. You'll start recording mixes for SoundCloud.",
+    weeks:[
+      { label:"Week 5", intro:"First SoundCloud mix this week on CDJs. Vinyl sessions continue building towards longer sets.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"60 min",drills:[{t:"Plan a 30-min vinyl tracklist — 6 to 8 records, energy arc mapped out. Rehearse the two hardest transitions.",m:"60 min"}]},
+          {name:"Wednesday",type:"cdj",time:"60 min",drills:[{t:"Prepare your first SoundCloud mix — plan 8 tracks, run a full dress rehearsal.",m:"35 min"},{t:"Record your actual mix — best of 2 attempts.",m:"25 min"}]},
+          {name:"Friday",type:"vinyl",time:"60 min",drills:[{t:"Record your 30-min vinyl set — no stops. This is the set you'll post to SoundCloud in week 6.",m:"45 min"},{t:"Edit, tag and upload your CDJ mix from Wednesday to SoundCloud.",m:"15 min"}]}
+        ]
+      },
+      { label:"Week 6", intro:"Upload your first vinyl mix to SoundCloud. CDJ session focuses on harmonic mixing — a skill that elevates both setups.",
+        days:[
+          {name:"Monday",type:"cdj",time:"60 min",drills:[{t:"Harmonic mixing — practice the camelot wheel. Play only tracks in the same or adjacent keys for 30 mins.",m:"40 min"},{t:"Record it. Does it sound more musical and cohesive than your usual sets?",m:"20 min"}]},
+          {name:"Wednesday",type:"vinyl",time:"60 min",drills:[{t:"Spinback practice — controlled spinbacks as exits. Practice motion without music first, then in context.",m:"20 min"},{t:"Full 30-min vinyl set — incorporate one spinback exit. Record it.",m:"40 min"}]},
+          {name:"Friday",type:"both",time:"45 min",drills:[{t:"Upload vinyl mix to SoundCloud with proper tags — genre, mood, BPM, Essex UK.",m:"15 min"},{t:"Post a 60-second Reel of your vinyl session to Instagram.",m:"15 min"},{t:"Spend 15 mins engaging on SoundCloud — comment and repost tracks you genuinely rate.",m:"15 min"}]}
+        ]
+      },
+      { label:"Week 7", intro:"Technical refinement on both setups. CDJ drills looping and effects. Vinyl pushes blend length.",
+        days:[
+          {name:"Monday",type:"cdj",time:"60 min",drills:[{t:"Loop drilling — set 4 and 8 bar loops precisely on the beat. Enter and exit without the mix dropping off.",m:"30 min"},{t:"Effects practice — reverb and echo used sparingly on outro phrases. Less is more in tech house.",m:"30 min"}]},
+          {name:"Wednesday",type:"vinyl",time:"60 min",drills:[{t:"Long blend challenge — hold two different records in sync for 4 full minutes.",m:"30 min"},{t:"Mixing records 3–4 BPM apart — practice short transitions between different tempos.",m:"30 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Full 45-min recorded set — vinyl or CDJ. Focus on energy arc, phrase timing, and clean EQ swaps.",m:"60 min"}]}
+        ]
+      },
+      { label:"Week 8", intro:"End of phase 2. Record a proper mix on each setup — one for SoundCloud, one as a personal benchmark.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"60 min",drills:[{t:"Record a 45-min vinyl mix — 10 to 12 records, full energy arc, no stops. Your best effort so far.",m:"60 min"}]},
+          {name:"Wednesday",type:"cdj",time:"60 min",drills:[{t:"Record a 45-min CDJ mix with harmonic mixing, at least one loop, and deliberate energy arc.",m:"60 min"}]},
+          {name:"Friday",type:"both",time:"45 min",drills:[{t:"Listen back to both. Pick the stronger one and upload to SoundCloud.",m:"25 min"},{t:"Post the other as an Instagram Reel teaser — 60 seconds of the best moment.",m:"20 min"}]}
+        ]
+      }
+    ]
+  },
+  {
+    label:"Phase 3 — Full DJ",
+    intro:"Weeks 9–12 treat you as a complete DJ. Sessions alternate between vinyl, CDJ, and deliberate performance practice — reading rooms, recovering from mistakes, playing under pressure. By week 12 you'll be ready to play out.",
+    weeks:[
+      { label:"Week 9", intro:"Introduce set planning as a skill. A great DJ knows their music deeply — this week is as much about preparation as execution.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"60 min",drills:[{t:"Categorise your full record collection by energy: opener, mid, peak, closer. Label them physically.",m:"20 min"},{t:"Practice building from opener to peak using only your categorised records.",m:"40 min"}]},
+          {name:"Wednesday",type:"cdj",time:"60 min",drills:[{t:"Same digital categorisation in Rekordbox — colour coding or crates.",m:"20 min"},{t:"60-min prepared set — plan every track in advance, execute it, record it.",m:"40 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Improvised 45-min vinyl set — no pre-planned tracklist. React and adapt. This simulates a real gig.",m:"45 min"},{t:"Note which moments felt natural and which felt forced. Improvisation is trainable.",m:"15 min"}]}
+        ]
+      },
+      { label:"Week 10", intro:"Mistake recovery week. Every DJ has train wrecks — professionals recover invisibly. Deliberately make mistakes and practice fixing them.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"60 min",drills:[{t:"Intentional train wreck — let two records go completely out of sync, recover cleanly. Repeat 10 times.",m:"30 min"},{t:"Record a 30-min set — deliberately recover from 2 bad mixes mid-set without stopping.",m:"30 min"}]},
+          {name:"Wednesday",type:"cdj",time:"60 min",drills:[{t:"Same recovery drill on CDJs — force mistakes and recover. Use cue button and loop to buy time.",m:"30 min"},{t:"Play a 45-min set with eyes closed for the first 10 minutes. Forces ears to do all the work.",m:"30 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Record your best 45-min set of the week. This one goes on SoundCloud.",m:"45 min"},{t:"Upload it and post a Reel. Engage with anyone who comments within 24 hours.",m:"15 min"}]}
+        ]
+      },
+      { label:"Week 11", intro:"Gig simulation week. Stand up, dim the lights, play at real volume. Treat every session exactly like a real booking.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"75 min",drills:[{t:"1-hour vinyl set — standing, at volume, no stopping, no replaying. Treat it like a real gig.",m:"60 min"},{t:"Debrief — where did you play it safe when you should have pushed?",m:"15 min"}]},
+          {name:"Wednesday",type:"cdj",time:"75 min",drills:[{t:"1-hour CDJ set — same conditions. Record it.",m:"60 min"},{t:"Listen back and identify 3 moments where track selection was weak. What would you play instead?",m:"15 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Reach out to 3 local venues or promoters in Essex with your promo message and best mix link.",m:"30 min"},{t:"Attend an open decks night or local event if one is on — being seen matters.",m:"30 min"}]}
+        ]
+      },
+      { label:"Week 12", intro:"Final week. Record your best mix on each setup. You have the catalogue, the presence, and the technique. Time to play out.",
+        days:[
+          {name:"Monday",type:"vinyl",time:"75 min",drills:[{t:"Record your definitive vinyl mix — 60 minutes, full energy arc, everything learned in 12 weeks.",m:"75 min"}]},
+          {name:"Wednesday",type:"cdj",time:"75 min",drills:[{t:"Record your definitive CDJ mix — same standard. This is your calling card for promoters.",m:"75 min"}]},
+          {name:"Friday",type:"both",time:"60 min",drills:[{t:"Upload both mixes to SoundCloud. Update Instagram bio and SoundCloud bio with your best mix links.",m:"20 min"},{t:"Send your promo pack to 5 more venues or promoters.",m:"20 min"},{t:"Compare your week 1 recording to today. That gap is your proof of progress.",m:"20 min"}]}
+        ]
+      }
+    ]
+  }
+];
+
+// ── STATE ─────────────────────────────────
+const ST = JSON.parse(localStorage.getItem('djhq-v1') || '{}');
+
+function skey(pi, wi, di, dri) { return `${pi}-${wi}-${di}-${dri}`; }
+
+function countPhase(pi) {
+  let t = 0, d = 0;
+  planData[pi].weeks.forEach((w, wi) => w.days.forEach((day, di) => {
+    day.drills.forEach((dr, dri) => { t++; if (ST[skey(pi, wi, di, dri)]) d++; });
+  }));
+  return { t, d };
+}
+
+function updateProgress() {
+  let gt = 0, gd = 0;
+  planData.forEach((ph, pi) => {
+    const { t, d } = countPhase(pi);
+    gt += t; gd += d;
+    const pct = t ? Math.round(d / t * 100) : 0;
+    document.getElementById('p' + (pi + 1) + 'pct').textContent = pct + '%';
+  });
+  const gpct = gt ? Math.round(gd / gt * 100) : 0;
+  document.getElementById('total-pct').textContent = gpct + '%';
+  document.getElementById('total-fill').style.width = gpct + '%';
+}
+
+function toggleDrill(k, elId, textId) {
+  ST[k] = !ST[k];
+  try { localStorage.setItem('djhq-v1', JSON.stringify(ST)); } catch (e) {}
+  const el = document.getElementById(elId);
+  const dt = document.getElementById(textId);
+  if (el) el.classList.toggle('done', ST[k]);
+  if (dt) dt.classList.toggle('done-text', ST[k]);
+  updateProgress();
+}
+
+// ── RENDER PLAN ───────────────────────────
+function renderPlan() {
+  planData.forEach((ph, pi) => {
+    const container = document.getElementById('phase-' + pi);
+    let html = `<div class="phase-intro">${ph.intro}</div><div class="week-tabs">`;
+    ph.weeks.forEach((w, wi) => {
+      html += `<button class="wtab${wi === 0 ? ' active' : ''}" onclick="showWeek(${pi},${wi},this)">${w.label}</button>`;
+    });
+    html += '</div>';
+    ph.weeks.forEach((w, wi) => {
+      html += `<div id="wb-${pi}-${wi}" class="week-block${wi === 0 ? ' active' : ''}"><div class="week-intro">${w.intro}</div>`;
+      w.days.forEach((day, di) => {
+        const bc = day.type === 'vinyl' ? 'bv' : day.type === 'cdj' ? 'bc' : 'bb';
+        const bl = day.type === 'vinyl' ? 'Vinyl' : day.type === 'cdj' ? 'CDJs' : 'Both';
+        html += `<div class="day-card"><div class="day-header"><span class="day-name">${day.name}</span><div class="day-meta"><span class="badge ${bc}">${bl}</span><span class="badge bt">${day.time}</span></div></div>`;
+        day.drills.forEach((dr, dri) => {
+          const k = skey(pi, wi, di, dri);
+          const elId = 'chk-' + k;
+          const txId = 'txt-' + k;
+          const done = !!ST[k];
+          html += `<div class="drill"><div class="chk${done ? ' done' : ''}" id="${elId}" onclick="toggleDrill('${k}','${elId}','${txId}')"></div><div style="flex:1"><div class="drill-text${done ? ' done-text' : ''}" id="${txId}">${dr.t}</div><div class="drill-mins">${dr.m}</div></div></div>`;
+        });
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  });
+  updateProgress();
+}
+
+function showPhase(pi, btn) {
+  document.querySelectorAll('.phase-block').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+  document.getElementById('phase-' + pi).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showWeek(pi, wi, btn) {
+  document.querySelectorAll(`#phase-${pi} .week-block`).forEach(p => p.classList.remove('active'));
+  document.querySelectorAll(`#phase-${pi} .wtab`).forEach(b => b.classList.remove('active'));
+  document.getElementById(`wb-${pi}-${wi}`).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderPlan();
+</script>
+</body>
+</html>
